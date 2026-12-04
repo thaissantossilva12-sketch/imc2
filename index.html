@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC - Homem e Mulher</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            font-size: 1.6rem;
+            margin-bottom: 24px;
+        }
+
+        .sexo-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .sexo-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .sexo-option input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .sexo-label {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background-color: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            color: #475569;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sexo-option input:checked + .sexo-label.homem {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .sexo-option input:checked + .sexo-label.mulher {
+            background-color: #fdf2f8;
+            border-color: #ec4899;
+            color: #be185d;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #334155;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: #1e293b;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .resultado {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .resultado-valor {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 6px 0;
+        }
+
+        .resultado-classificacao {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .resultado-info {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Cores de status */
+        .abaixo { background-color: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+        .normal { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .sobrepeso { background-color: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+        .obesidade { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora de IMC</h1>
+
+    <form id="imcForm">
+        <div class="sexo-selector">
+            <label class="sexo-option">
+                <input type="radio" name="sexo" value="homem" checked>
+                <span class="sexo-label homem">👨 Homem</span>
+            </label>
+            <label class="sexo-option">
+                <input type="radio" name="sexo" value="mulher">
+                <span class="sexo-label mulher">👩 Mulher</span>
+            </label>
+        </div>
+
+        <div class="input-group">
+            <label for="peso">Peso (kg)</label>
+            <input type="number" id="peso" step="0.1" min="1" max="500" placeholder="Ex: 75.5" required>
+        </div>
+
+        <div class="input-group">
+            <label for="altura">Altura (cm)</label>
+            <input type="number" id="altura" step="1" min="50" max="250" placeholder="Ex: 175" required>
+        </div>
+
+        <button type="submit">Calcular IMC</button>
+    </form>
+
+    <div id="resultado" class="resultado">
+        <div>Seu IMC é</div>
+        <div class="resultado-valor" id="imcValor">00.0</div>
+        <div class="resultado-classificacao" id="imcClassificacao">Normal</div>
+        <div class="resultado-info" id="imcInfo"></div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('imcForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const sexo = document.querySelector('input[name="sexo"]:checked').value;
+        const peso = parseFloat(document.getElementById('peso').value);
+        const alturaCm = parseFloat(document.getElementById('altura').value);
+
+        if (!peso || !alturaCm || peso <= 0 || alturaCm <= 0) {
+            alert('Por favor, insira valores válidos.');
+            return;
+        }
+
+        const alturaM = alturaCm / 100;
+        const imc = peso / (alturaM * alturaM);
+
+        let classificacao = '';
+        let classeCss = '';
+        let faixaIdeal = '';
+
+        // Faixas diferenciadas por sexo (referência clínica comum para adultos)
+        if (sexo === 'mulher') {
+            faixaIdeal = 'Faixa ideal para mulheres: 19,1 a 25,8';
+            if (imc < 19.1) {
+                classificacao = 'Abaixo do peso';
+                classeCss = 'abaixo';
+            } else if (imc <= 25.8) {
+                classificacao = 'Peso normal';
+                classeCss = 'normal';
+            } else if (imc <= 27.3) {
+                classificacao = 'Marginalmente acima do peso';
+                classeCss = 'sobrepeso';
+            } else if (imc <= 32.3) {
+                classificacao = 'Acima do peso ideal';
+                classeCss = 'sobrepeso';
+            } else {
+                classificacao = 'Obesidade';
+                classeCss = 'obesidade';
+            }
+        } else {
+            faixaIdeal = 'Faixa ideal para homens: 20,7 a 26,4';
+            if (imc < 20.7) {
+                classificacao = 'Abaixo do peso';
+                classeCss = 'abaixo';
+            } else if (imc <= 26.4) {
+                classificacao = 'Peso normal';
+                classeCss = 'normal';
+            } else if (imc <= 27.8) {
+                classificacao = 'Marginalmente acima do peso';
+                classeCss = 'sobrepeso';
+            } else if (imc <= 31.1) {
+                classificacao = 'Acima do peso ideal';
+                classeCss = 'sobrepeso';
+            } else {
+                classificacao = 'Obesidade';
+                classeCss = 'obesidade';
+            }
+        }
+
+        const resultadoDiv = document.getElementById('resultado');
+        const imcValorEl = document.getElementById('imcValor');
+        const imcClassificacaoEl = document.getElementById('imcClassificacao');
+        const imcInfoEl = document.getElementById('imcInfo');
+
+        imcValorEl.textContent = imc.toFixed(1).replace('.', ',');
+        imcClassificacaoEl.textContent = classificacao;
+        imcInfoEl.textContent = faixaIdeal;
+
+        resultadoDiv.className = 'resultado ' + classeCss;
+        resultadoDiv.style.display = 'block';
+    });
+</script>
+
+</body>
+</html>
